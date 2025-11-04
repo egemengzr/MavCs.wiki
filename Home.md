@@ -77,7 +77,6 @@ MavCs uses **table-driven CRC-16/X25**
 ```csharp
 crc = Crc.Reset();
 crc = Crc.AccumulateSpan(crc, data);
-crc = Crc.Finalize(crc);
 ```
 
 Reference test vector:  
