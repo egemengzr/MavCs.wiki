@@ -1,7 +1,6 @@
 # 🛰️ MavCs – Lightweight MAVLink library for .NET
 
-MavCs is a minimal yet extensible MAVLink v1/v2 implementation written in C#.
-It focuses on **SOLID architecture**, **auto-discovered messages**, and **runtime extensibility**.
+MavCs is a minimal yet extensible MAVLink v1/v2 implementation written in C#. It focuses on **SOLID architecture**, **auto-discovered messages**, and **runtime extensibility**.
 
 ---
 
@@ -19,14 +18,23 @@ It focuses on **SOLID architecture**, **auto-discovered messages**, and **runtim
 
 ## 🧩 Architecture Overview
 
-| Layer | Namespace | Responsibility |
-|--------|------------|----------------|
-| Protocol | `MavCs.Core.Protocol` | Frame parsing, writing, CRC |
-| Messages | `MavCs.Core.Messages` | MAVLink message structures |
-| Runtime | `MavCs.Core.Runtime` | Encoder, Decoder, Message Factory |
-| Registry | `MavCs.Core.Registry` | Known message registry, CRC extras |
-| Transport | `MavCs.Core.Transport` | UDP / serial link handling |
-| LiveTest | `MavCs.LiveTest` | Integration runner (ArduPilot bridge) |
+| Layer     | Namespace              | Responsibility                        |
+| --------- | ---------------------- | ------------------------------------- |
+| Protocol  | `MavCs.Core.Protocol`  | Frame parsing, writing, CRC           |
+| Messages  | `MavCs.Core.Messages`  | MAVLink message structures            |
+| Runtime   | `MavCs.Core.Runtime`   | Encoder, Decoder, Message Factory     |
+| Registry  | `MavCs.Core.Registry`  | Known message registry, CRC extras    |
+| Transport | `MavCs.Core.Transport` | UDP / serial link handling            |
+| LiveTest  | `MavCs.LiveTest`       | Integration runner (ArduPilot bridge) |
+
+For more details on these layers, see:
+
+- [Architecture](./Architecture.md) → High-level system structure and module interactions.
+- [Message Registry](./Message-Registry.md) → How message attributes and CRC extras are discovered.
+- [Frame Parsing](./Frame-Parsing.md) → MAVLink v1/v2 binary layout and TryParse logic.
+- [Encoder & Decoder](./Encoder-Decoder.md) → How messages are serialized/deserialized.
+- [CRC and Validation](./CRC-and-Validation.md) → Checksum, validation rules, and edge cases.
+- [Contributing](./Contributing.md) → Adding new messages, tests, or core improvements.
 
 ---
 
@@ -51,16 +59,19 @@ await udp.SendAsync(buf.WrittenMemory);
 ## 🧪 Live UDP Test
 
 **Run ArduPilot SITL:**
+
 ```bash
 sim_vehicle.py -v ArduCopter -L KSFO --out=udp:127.0.0.1:14551
 ```
 
 **Then start MavCs LiveTest:**
+
 ```bash
 dotnet run -p MavCs.LiveTest
 ```
 
 Expected output:
+
 ```
 ➡️ Sent Heartbeat
 ⬅️ Decoded: SYS_STATUS
@@ -71,7 +82,7 @@ Expected output:
 
 ## 🧮 CRC Implementation
 
-MavCs uses **table-driven CRC-16/X25**  
+MavCs uses **table-driven CRC-16/X25**\
 (poly `0x1021`, reflected `0x8408`, init `0xFFFF`, xorout `0xFFFF`).
 
 ```csharp
@@ -79,8 +90,25 @@ crc = Crc.Reset();
 crc = Crc.AccumulateSpan(crc, data);
 ```
 
-Reference test vector:  
+Reference test vector:\
 `CRC("123456789") == 0x906E` ✅
+
+For deeper insight into how CRCs are computed and validated per frame version, see [CRC and Validation](./CRC-and-Validation.md).
+
+---
+
+## 📘 Documentation Roadmap
+
+| Section                                       | Description                                      |
+| --------------------------------------------- | ------------------------------------------------ |
+| [Architecture](./Architecture.md)             | Explains system layers and relationships         |
+| [Message Registry](./Message-Registry.md)     | Details attribute-based message discovery        |
+| [Frame Parsing](./Frame-Parsing.md)           | Covers MAVLink v1/v2 decoding process            |
+| [Encoder & Decoder](./Encoder-Decoder.md)     | Explains serialization/deserialization internals |
+| [CRC and Validation](./CRC-and-Validation.md) | Describes CRC algorithms and rules               |
+| [Contributing](./Contributing.md)             | How to extend or maintain the project            |
+
+Use this order for learning the internals step-by-step.
 
 ---
 
@@ -89,4 +117,8 @@ Reference test vector:
 - [MAVLink Protocol Specification](https://mavlink.io/en/)
 - [ArduPilot Developer Docs](https://ardupilot.org/dev/docs/mavlink.html)
 - [PX4 MAVLink Guide](https://docs.px4.io/main/en/middleware/mavlink.html)
+
+---
+
+> 🧭 Next: [Architecture →](./Architecture.md)
 
